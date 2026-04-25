@@ -1,33 +1,113 @@
-import { Tabs } from 'expo-router';
+import { Ionicons, MaterialIcons } from '@expo/vector-icons';
+import { Redirect, Tabs } from 'expo-router';
 import React from 'react';
+import { ActivityIndicator, View, useColorScheme } from 'react-native';
+import { useAuthStore } from '../../src/store/useAuthStore'; // ✅ adjust path if needed
 
-import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-
-export default function TabLayout() {
+export default function Layout() {
   const colorScheme = useColorScheme();
+  const activeColor = colorScheme === 'dark' ? '#fff' : '#0040DD';
+  const inactiveColor = '#AEAEB2';
 
+  const { user, loading } = useAuthStore();
+
+  // ⏳ Show loading while user session is restoring
+  if (loading) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <ActivityIndicator size="large" color={activeColor} />
+      </View>
+    );
+  }
+
+  // 🚪 Redirect if user not authenticated
+  if (!user) {
+    return <Redirect href="/login" />;
+  }
+
+  // ✅ Show main tab layout when user is logged in
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
         headerShown: false,
-        tabBarButton: HapticTab,
-      }}>
+        tabBarActiveTintColor: activeColor,
+        tabBarInactiveTintColor: inactiveColor,
+        tabBarStyle: {
+          height: 84,
+          backgroundColor: '#FDFDFD',
+          shadowColor: '#000',
+          shadowOffset: { width: 0, height: 1 },
+          shadowOpacity: 0.04,
+          shadowRadius: 4,
+          borderTopWidth: 0,
+        },
+        tabBarLabelStyle: {
+          fontFamily: 'Montserrat',
+          fontWeight: '500',
+          fontSize: 9,
+          lineHeight: 16,
+        },
+      }}
+    >
       <Tabs.Screen
         name="index"
         options={{
           title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons
+              name={focused ? 'home' : 'home-outline'}
+              size={24}
+              color={color}
+            />
+          ),
         }}
       />
+
       <Tabs.Screen
-        name="explore"
+        name="appointments"
         options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
+          title: 'Appointments',
+          tabBarIcon: ({ color, size, focused }) => (
+            <MaterialIcons
+              name={focused ? 'event-note' : 'event-available'}
+              size={24}
+              color={color}
+            />
+          ),
+        }}
+      />
+
+      <Tabs.Screen
+        name="search"
+        options={{
+          title: 'Search',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="medkit-outline" size={24} color={color} />
+          ),
+        }}
+      />
+
+      <Tabs.Screen
+        name="wallet"
+        options={{
+          title: 'Wallet',
+          tabBarIcon: ({ color, size, focused }) => (
+            <MaterialIcons
+              name={focused ? 'account-balance-wallet' : 'account-balance-wallet'}
+              size={24}
+              color={color}
+            />
+          ),
+        }}
+      />
+
+      <Tabs.Screen
+        name="more"
+        options={{
+          title: 'More',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="grid-outline" size={24} color={color} />
+          ),
         }}
       />
     </Tabs>
